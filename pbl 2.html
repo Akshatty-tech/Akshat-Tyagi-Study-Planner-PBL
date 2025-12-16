@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Study Planner</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            animation: bgShift 15s ease infinite;
+            background-size: 400% 400%;
+            background-image: linear-gradient(120deg, #f4f6f8, #e0e7ff, #fdf2f8, #ecfeff);
+        }
+        #clock {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #ffffff;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            z-index: 1000;
+        }
+        header {
+            width: 100%;
+            overflow: hidden;
+        }
+        .hero-image {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+        }
+        .hero {
+            position: relative;
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 24px 36px;
+            border-radius: 12px;
+            max-width: 520px;
+        }
+        .hero-overlay h1 {
+            margin: 0;
+            font-size: 36px;
+            color: #e0e7ff;
+        }
+        .hero-overlay p {
+            margin-top: 10px;
+            font-size: 16px;
+            color: #c7d2fe;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-top: 0;
+            text-align: center;
+        }
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        form input, form select, form button {
+            padding: 10px;
+            font-size: 14px;
+        }
+        form button {
+            grid-column: span 2;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        form button:hover {
+            background: #4338ca;
+        }
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .task.completed span {
+            text-decoration: line-through;
+            color: gray;
+        }
+        .priority-high { color: red; }
+        .priority-medium { color: orange; }
+        .priority-low { color: green; }
+        .task button {
+            margin-left: 5px;
+            padding: 5px 8px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .complete-btn { background: #22c55e; color: white; }
+        .delete-btn { background: #ef4444; color: white; }
+        .progress {
+            margin-top: 20px;
+        }
+        .progress-bar {
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #4f46e5;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    @keyframes bgShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body>
+<div id="clock"></div>
+
+<header class="hero">
+    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f" alt="Study Planner Hero" class="hero-image">
+    <div class="hero-overlay">
+        <h1>Student Study Planner</h1>
+        <p>Plan smart. Study better. Stay consistent.</p>
+    </div>
+</header>
+
+<<section class="hero-title">
+    <h1 style="text-align:center;">Student Study Planner</h1>
+    <p style="text-align:center;">Plan your studies, track progress, stay productive</p>
+</section>
+
+
+<div class="container">
+    <h2>Add New Task</h2>
+    <form id="taskForm">
+        <input type="text" id="taskName" placeholder="Task name" required>
+        <input type="date" id="taskDate" required>
+        <select id="taskPriority">
+            <option value="high">High Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="low">Low Priority</option>
+        </select>
+        <button type="submit">Add Task</button>
+    </form>
+
+    <h2>Your Tasks</h2>
+    <div id="taskList"></div>
+
+    <div class="progress">
+        <h3>Progress</h3>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p id="progressText">0% Completed</p>
+    </div>
+</div>
+
+<script>
+    const taskForm = document.getElementById('taskForm');
+    const taskList = document.getElementById('taskList');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const clock = document.getElementById('clock');
+
+    function updateClock() {
+        const now = new Date();
+        let hours = now.getHours();
+        let minutes = now.getMinutes();
+        let seconds = now.getSeconds();
+        hours = hours < 10 ? '0' + hours : hours;
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        seconds = seconds < 10 ? '0' + seconds : seconds;
+        clock.textContent = hours + ':' + minutes + ':' + seconds;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    function saveTasks() {
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function updateProgress() {
+        if (tasks.length === 0) {
+            progressFill.style.width = '0%';
+            progressText.textContent = '0% Completed';
+            return;
+        }
+        const completed = tasks.filter(t => t.completed).length;
+        const percent = Math.round((completed / tasks.length) * 100);
+        progressFill.style.width = percent + '%';
+        progressText.textContent = percent + '% Completed';
+    }
+
+    function renderTasks() {
+        taskList.innerHTML = '';
+        tasks.forEach((task, index) => {
+            const div = document.createElement('div');
+            div.className = 'task' + (task.completed ? ' completed' : '');
+
+            const span = document.createElement('span');
+            span.innerHTML = `${task.name} - ${task.date} (<span class="priority-${task.priority}">${task.priority}</span>)`;
+
+            const completeBtn = document.createElement('button');
+            completeBtn.textContent = 'Done';
+            completeBtn.className = 'complete-btn';
+            completeBtn.onclick = () => {
+                tasks[index].completed = !tasks[index].completed;
+                saveTasks();
+                renderTasks();
+            };
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.onclick = () => {
+                tasks.splice(index, 1);
+                saveTasks();
+                renderTasks();
+            };
+
+            const btnGroup = document.createElement('div');
+            btnGroup.appendChild(completeBtn);
+            btnGroup.appendChild(deleteBtn);
+
+            div.appendChild(span);
+            div.appendChild(btnGroup);
+            taskList.appendChild(div);
+        });
+        updateProgress();
+    }
+
+    taskForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = document.getElementById('taskName').value;
+        const date = document.getElementById('taskDate').value;
+        const priority = document.getElementById('taskPriority').value;
+
+        tasks.push({ name, date, priority, completed: false });
+        saveTasks();
+        renderTasks();
+        taskForm.reset();
+    });
+
+    renderTasks();
+</script>
+
+</body>
+</html>
